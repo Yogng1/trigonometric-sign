@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>단위원 삼각함수 탐구</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#0a0c12;color:#e8eaf0;font-family:'Segoe UI',sans-serif;min-height:100vh;overflow-x:hidden;}
+
+header{
+  padding:36px 40px 24px;
+  text-align:center;
+  border-bottom:1px solid #1e2130;
+  background:linear-gradient(180deg,#0f1117 0%,#0a0c12 100%);
+  position:relative;
+}
+header::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 50% 0%,#6366f122 0%,transparent 70%);
+  pointer-events:none;
+}
+header h1{font-size:28px;font-weight:600;color:#e8eaf0;letter-spacing:-0.5px;}
+header p{margin-top:6px;font-size:14px;color:#6b7280;}
+.badge{display:inline-block;margin-top:10px;font-size:11px;color:#818cf8;background:#1e2035;border:1px solid #6366f133;border-radius:20px;padding:4px 14px;letter-spacing:1px;text-transform:uppercase;}
+
+#explorer{
+  max-width:960px;
+  margin:32px auto 0;
+  padding:0 20px;
+}
+#app{
+  display:grid;
+  grid-template-columns:1fr 320px;
+  gap:20px;
+  padding:24px;
+  background:#0f1117;
+  border-radius:20px;
+  border:1px solid #1e2130;
+}
+#canvas-wrap{display:flex;align-items:center;justify-content:center;}
+canvas{cursor:grab;touch-action:none;display:block;border-radius:12px;}
+canvas:active{cursor:grabbing;}
+#panel{display:flex;flex-direction:column;gap:14px;}
+.section-label{font-size:11px;color:#6b7280;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;}
+.quad-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.quad-card{border-radius:10px;padding:10px 12px;border:1px solid #2a2d3a;background:#181b24;transition:border-color .2s,background .2s;}
+.quad-card.active{border-color:#6366f1;background:#1e2035;}
+.quad-card .qnum{font-size:10px;color:#6b7280;margin-bottom:4px;}
+.quad-card.active .qnum{color:#818cf8;}
+.quad-card .signs{display:flex;gap:5px;flex-wrap:wrap;}
+.sign-badge{font-size:11px;font-weight:500;padding:2px 7px;border-radius:5px;background:#23263a;color:#6b7280;}
+.sign-badge.pos{background:#1a2e1a;color:#4ade80;}
+.sign-badge.neg{background:#2e1a1a;color:#f87171;}
+.angle-row{background:#181b24;border:1px solid #2a2d3a;border-radius:10px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;}
+.angle-label{font-size:13px;color:#9ca3af;}
+.angle-val{font-size:18px;font-weight:500;color:#818cf8;font-family:monospace;}
+.val-section{display:flex;flex-direction:column;gap:10px;}
+.val-row{background:#181b24;border:1px solid #2a2d3a;border-radius:10px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;}
+.val-name{font-size:13px;color:#9ca3af;}
+.val-name span{font-size:14px;font-weight:500;color:#e8eaf0;}
+.val-num{font-size:22px;font-weight:500;font-family:monospace;text-align:right;transition:color .2s;}
+.val-num.pos{color:#4ade80;}
+.val-num.neg{color:#f87171;}
+.val-num.zero{color:#9ca3af;}
+.val-num.undef{color:#f59e0b;font-size:13px;}
+.astc-box{background:#181b24;border:1px solid #2a2d3a;border-radius:10px;padding:10px 14px;}
+.astc-title{font-size:11px;color:#6b7280;letter-spacing:1px;margin-bottom:8px;text-transform:uppercase;}
+.astc-row{display:flex;}
+.astc-item{text-align:center;flex:1;}
+.astc-q{font-size:10px;color:#6b7280;}
+.astc-letter{font-size:18px;font-weight:500;color:#4b5563;transition:color .2s;}
+.astc-letter.active{color:#818cf8;}
+
+/* ── 하단 삼각형 아트 섹션 ── */
+#art-section{
+  margin-top:60px;
+  padding:60px 40px 80px;
+  position:relative;
+  overflow:hidden;
+  background:#0a0c12;
+}
+#art-section::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 50% 100%,#6366f115 0%,transparent 60%);
+  pointer-events:none;
+}
+.art-heading{text-align:center;margin-bottom:48px;}
+.art-heading h2{font-size:20px;font-weight:500;color:#e8eaf0;}
+.art-heading p{margin-top:6px;font-size:13px;color:#6b7280;}
+
+.trig-grid{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  align-items:flex-end;
+  gap:40px;
+  max-width:1100px;
+  margin:0 auto;
+}
+.trig-card{
+  background:#0f1117;
+  border:1px solid #1e2130;
+  border-radius:16px;
+  padding:28px 24px 20px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:14px;
+  transition:border-color .3s,transform .3s;
+  cursor:default;
+}
+.trig-card:hover{border-color:#6366f155;transform:translateY(-4px);}
+.trig-card svg{display:block;}
+.trig-card-title{font-size:13px;color:#9ca3af;text-align:center;line-height:1.5;}
+.trig-card-title strong{display:block;font-size:15px;color:#e8eaf0;font-weight:500;margin-bottom:6px;}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px;line-height:1.2;}
+.frac .num{font-size:13px;font-weight:500;padding-bottom:2px;border-bottom:1.5px solid #4b5563;}
+.frac .den{font-size:13px;font-weight:500;padding-top:2px;}
+.feq{font-size:13px;color:#6b7280;vertical-align:middle;margin-left:4px;}
+
+.formula-row{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:16px;
+  max-width:900px;
+  margin:48px auto 0;
+}
+.formula-chip{
+  background:#181b24;
+  border:1px solid #2a2d3a;
+  border-radius:12px;
+  padding:12px 20px;
+  font-size:14px;
+  color:#e8eaf0;
+  text-align:center;
+  min-width:140px;
+}
+.formula-chip .flabel{font-size:11px;color:#6b7280;margin-bottom:4px;}
+.formula-chip .fval{font-size:16px;font-family:monospace;color:#818cf8;}
+
+footer{
+  text-align:center;
+  padding:24px;
+  font-size:12px;
+  color:#374151;
+  border-top:1px solid #1a1d28;
+  margin-top:60px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>단위원으로 배우는 삼각함수</h1>
+  <p>단위원 위의 점을 드래그하여 sin, cos, tan 값의 변화를 직접 확인해 보세요</p>
+  <span class="badge">고등학교 공통수학 1 · 삼각함수</span>
+</header>
+
+<section id="explorer">
+  <div id="app">
+    <div id="canvas-wrap">
+      <canvas id="c" width="440" height="440"></canvas>
+    </div>
+    <div id="panel">
+      <div>
+        <div class="section-label">사분면별 삼각비 부호</div>
+        <div class="quad-grid">
+          <div class="quad-card" id="q1"><div class="qnum">제 1 사분면</div><div class="signs"><span class="sign-badge pos">sin +</span><span class="sign-badge pos">cos +</span><span class="sign-badge pos">tan +</span></div></div>
+          <div class="quad-card" id="q2"><div class="qnum">제 2 사분면</div><div class="signs"><span class="sign-badge pos">sin +</span><span class="sign-badge neg">cos −</span><span class="sign-badge neg">tan −</span></div></div>
+          <div class="quad-card" id="q3"><div class="qnum">제 3 사분면</div><div class="signs"><span class="sign-badge neg">sin −</span><span class="sign-badge neg">cos −</span><span class="sign-badge pos">tan +</span></div></div>
+          <div class="quad-card" id="q4"><div class="qnum">제 4 사분면</div><div class="signs"><span class="sign-badge neg">sin −</span><span class="sign-badge pos">cos +</span><span class="sign-badge neg">tan −</span></div></div>
+        </div>
+      </div>
+      <div class="angle-row">
+        <span class="angle-label">각도 θ</span>
+        <span class="angle-val" id="angle-val">45.0°</span>
+      </div>
+      <div class="val-section">
+        <div class="val-row">
+          <div class="val-name"><span>sin θ</span><br><span style="font-size:11px;color:#6b7280">y 좌표</span></div>
+          <div class="val-num pos" id="sin-val">0.7</div>
+        </div>
+        <div class="val-row">
+          <div class="val-name"><span>cos θ</span><br><span style="font-size:11px;color:#6b7280">x 좌표</span></div>
+          <div class="val-num pos" id="cos-val">0.7</div>
+        </div>
+        <div class="val-row">
+          <div class="val-name"><span>tan θ</span><br><span style="font-size:11px;color:#6b7280">기울기</span></div>
+          <div class="val-num pos" id="tan-val">1.0</div>
+        </div>
+      </div>
+      <div class="astc-box">
+        <div class="astc-title">All · Sin · Tan · Cos 법칙</div>
+        <div class="astc-row">
+          <div class="astc-item"><div class="astc-q">2사분면</div><div class="astc-letter" id="astc-s">S</div></div>
+          <div class="astc-item"><div class="astc-q">1사분면</div><div class="astc-letter" id="astc-a">A</div></div>
+          <div class="astc-item"><div class="astc-q">3사분면</div><div class="astc-letter" id="astc-t">T</div></div>
+          <div class="astc-item"><div class="astc-q">4사분면</div><div class="astc-letter" id="astc-c">C</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── 하단 삼각형 아트 ── -->
+<section id="art-section">
+  <div class="art-heading">
+    <h2>삼각함수의 핵심 공식</h2>
+    <p>직각삼각형과 단위원에서 바라보는 삼각비의 정의</p>
+  </div>
+
+  <div class="trig-grid">
+
+    <!-- sin 카드 -->
+    <div class="trig-card">
+      <svg width="180" height="160" viewBox="0 0 180 160">
+        <defs>
+          <marker id="ah1" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+            <path d="M0,0 L6,3 L0,6 Z" fill="#6366f1"/>
+          </marker>
+        </defs>
+        <polygon points="20,140 160,140 160,20" fill="#6366f108" stroke="#6366f155" stroke-width="1.5"/>
+        <line x1="160" y1="140" x2="160" y2="20" stroke="#60a5fa" stroke-width="3" stroke-linecap="round"/>
+        <line x1="20" y1="140" x2="160" y2="140" stroke="#4ade80" stroke-width="3" stroke-linecap="round"/>
+        <line x1="20" y1="140" x2="160" y2="20" stroke="#818cf8" stroke-width="2.5" stroke-linecap="round"/>
+        <rect x="148" y="128" width="12" height="12" fill="none" stroke="#6b7280" stroke-width="1"/>
+        <text x="168" y="85" font-size="13" fill="#60a5fa" font-family="monospace" text-anchor="middle">대변</text>
+        <text x="90" y="158" font-size="13" fill="#4ade80" font-family="monospace" text-anchor="middle">밑변</text>
+        <text x="82" y="72" font-size="13" fill="#818cf8" font-family="monospace" text-anchor="middle">빗변</text>
+        <text x="36" y="135" font-size="12" fill="#9ca3af" font-family="sans-serif">θ</text>
+      </svg>
+      <div class="trig-card-title">
+        <strong>sin θ</strong>
+        <span class="frac"><span class="num" style="color:#60a5fa">대변</span><span class="den" style="color:#818cf8">빗변</span></span>
+        <span class="feq">= y좌표</span>
+      </div>
+    </div>
+
+    <!-- cos 카드 -->
+    <div class="trig-card">
+      <svg width="180" height="160" viewBox="0 0 180 160">
+        <polygon points="20,140 160,140 160,20" fill="#4ade8008" stroke="#4ade8044" stroke-width="1.5"/>
+        <line x1="160" y1="140" x2="160" y2="20" stroke="#60a5fa" stroke-width="3" stroke-linecap="round"/>
+        <line x1="20" y1="140" x2="160" y2="140" stroke="#4ade80" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="20" y1="140" x2="160" y2="20" stroke="#818cf8" stroke-width="2.5" stroke-linecap="round"/>
+        <rect x="148" y="128" width="12" height="12" fill="none" stroke="#6b7280" stroke-width="1"/>
+        <text x="168" y="85" font-size="13" fill="#60a5fa" font-family="monospace" text-anchor="middle">대변</text>
+        <text x="90" y="158" font-size="13" fill="#4ade80" font-family="monospace" font-weight="bold" text-anchor="middle">밑변</text>
+        <text x="82" y="72" font-size="13" fill="#818cf8" font-family="monospace" text-anchor="middle">빗변</text>
+        <text x="36" y="135" font-size="12" fill="#9ca3af" font-family="sans-serif">θ</text>
+      </svg>
+      <div class="trig-card-title">
+        <strong>cos θ</strong>
+        <span class="frac"><span class="num" style="color:#4ade80">밑변</span><span class="den" style="color:#818cf8">빗변</span></span>
+        <span class="feq">= x좌표</span>
+      </div>
+    </div>
+
+    <!-- tan 카드 -->
+    <div class="trig-card">
+      <svg width="180" height="160" viewBox="0 0 180 160">
+        <polygon points="20,140 160,140 160,20" fill="#f59e0b08" stroke="#f59e0b33" stroke-width="1.5"/>
+        <line x1="160" y1="140" x2="160" y2="20" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="20" y1="140" x2="160" y2="140" stroke="#4ade80" stroke-width="3" stroke-linecap="round"/>
+        <line x1="20" y1="140" x2="160" y2="20" stroke="#818cf8" stroke-width="2.5" stroke-linecap="round"/>
+        <rect x="148" y="128" width="12" height="12" fill="none" stroke="#6b7280" stroke-width="1"/>
+        <text x="173" y="85" font-size="13" fill="#f59e0b" font-family="monospace" font-weight="bold" text-anchor="middle">대변</text>
+        <text x="90" y="158" font-size="13" fill="#4ade80" font-family="monospace" text-anchor="middle">밑변</text>
+        <text x="82" y="72" font-size="13" fill="#818cf8" font-family="monospace" text-anchor="middle">빗변</text>
+        <text x="36" y="135" font-size="12" fill="#9ca3af" font-family="sans-serif">θ</text>
+      </svg>
+      <div class="trig-card-title">
+        <strong>tan θ</strong>
+        <span class="frac"><span class="num" style="color:#f59e0b">대변</span><span class="den" style="color:#4ade80">밑변</span></span>
+        <span class="feq">= 기울기</span>
+      </div>
+    </div>
+
+    <!-- 피타고라스 단위원 카드 -->
+    <div class="trig-card">
+      <svg width="180" height="160" viewBox="0 0 180 160">
+        <circle cx="90" cy="90" r="65" fill="none" stroke="#6366f133" stroke-width="1.5"/>
+        <line x1="25" y1="90" x2="155" y2="90" stroke="#2a2d4a" stroke-width="1"/>
+        <line x1="90" y1="25" x2="90" y2="155" stroke="#2a2d4a" stroke-width="1"/>
+        <line x1="90" y1="90" x2="136" y2="44" stroke="#818cf8" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="136" y1="90" x2="136" y2="44" stroke="#60a5fa" stroke-width="3" stroke-linecap="round"/>
+        <line x1="90" y1="90" x2="136" y2="90" stroke="#4ade80" stroke-width="3" stroke-linecap="round"/>
+        <rect x="128" y="82" width="8" height="8" fill="none" stroke="#6b7280" stroke-width="1"/>
+        <circle cx="136" cy="44" r="5" fill="#818cf8"/>
+        <text x="107" y="62" font-size="11" fill="#818cf8" font-family="monospace">1</text>
+        <text x="140" y="70" font-size="11" fill="#60a5fa" font-family="monospace">sinθ</text>
+        <text x="108" y="105" font-size="11" fill="#4ade80" font-family="monospace">cosθ</text>
+      </svg>
+      <div class="trig-card-title">
+        <strong>sin²θ + cos²θ = 1</strong>
+        피타고라스 항등식
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 공식 칩 -->
+  <div class="formula-row">
+    <div class="formula-chip">
+      <div class="flabel">사인</div>
+      <div class="fval">sin θ = y</div>
+    </div>
+    <div class="formula-chip">
+      <div class="flabel">코사인</div>
+      <div class="fval">cos θ = x</div>
+    </div>
+    <div class="formula-chip">
+      <div class="flabel">탄젠트</div>
+      <div class="fval">tan θ = y/x</div>
+    </div>
+    <div class="formula-chip">
+      <div class="flabel">피타고라스</div>
+      <div class="fval">sin²+cos²=1</div>
+    </div>
+    <div class="formula-chip">
+      <div class="flabel">탄젠트 관계</div>
+      <div class="fval">tan = sin/cos</div>
+    </div>
+  </div>
+
+</section>
+
+<footer>공통수학 1 · 삼각함수 단원 · 인터랙티브 학습 도구</footer>
+
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const W=440,H=440,cx=W/2,cy=H/2,R=165;
+let angle=Math.PI/4, dragging=false;
+
+function getQuadrant(a){
+  const n=((a%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
+  if(n<Math.PI/2)return 1;
+  if(n<Math.PI)return 2;
+  if(n<3*Math.PI/2)return 3;
+  return 4;
+}
+
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  const sinV=Math.sin(angle), cosV=Math.cos(angle), tanV=Math.tan(angle);
+  const px=cx+cosV*R, py=cy-sinV*R;
+  const quad=getQuadrant(angle);
+  const qColors=['#6366f1','#06b6d4','#f59e0b','#ec4899'];
+  const qc=qColors[quad-1];
+
+  ctx.fillStyle='#0f1117'; ctx.fillRect(0,0,W,H);
+
+  const qR=[[cx,cy-R,R,R],[cx-R,cy-R,R,R],[cx-R,cy,R,R],[cx,cy,R,R]];
+  for(let i=0;i<4;i++){
+    ctx.fillStyle=qColors[i]; ctx.globalAlpha=i===quad-1?0.16:0.06;
+    ctx.fillRect(...qR[i]);
+  }
+  ctx.globalAlpha=1;
+
+  ctx.strokeStyle='#1e2130'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(0,cy); ctx.lineTo(W,cy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx,0); ctx.lineTo(cx,H); ctx.stroke();
+
+  ctx.fillStyle='#4b5563'; ctx.font='11px sans-serif'; ctx.textAlign='center';
+  [[0,'0°'],[90,'90°'],[180,'180°'],[270,'270°']].forEach(([d,l])=>{
+    const a=d*Math.PI/180;
+    ctx.fillText(l,cx+Math.cos(-a)*(R+20),cy+Math.sin(-a)*(R+20)+4);
+  });
+
+  ctx.strokeStyle='#2a2d4a'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.arc(cx,cy,R,0,2*Math.PI); ctx.stroke();
+
+  ctx.fillStyle=qc+'22';
+  ctx.beginPath(); ctx.moveTo(cx,cy);
+  ctx.arc(cx,cy,42,0,-angle,angle<0);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle=qc; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.arc(cx,cy,42,0,-angle,angle<0); ctx.stroke();
+
+  ctx.strokeStyle='#4ade8055'; ctx.lineWidth=1.5; ctx.setLineDash([4,4]);
+  ctx.beginPath(); ctx.moveTo(px,py); ctx.lineTo(px,cy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx,py); ctx.lineTo(px,py); ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.strokeStyle='#4ade80'; ctx.lineWidth=3.5;
+  ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(px,cy); ctx.stroke();
+  ctx.strokeStyle='#60a5fa'; ctx.lineWidth=3.5;
+  ctx.beginPath(); ctx.moveTo(px,cy); ctx.lineTo(px,py); ctx.stroke();
+  ctx.strokeStyle=qc; ctx.lineWidth=2.5;
+  ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(px,py); ctx.stroke();
+
+  ctx.fillStyle=qc; ctx.beginPath(); ctx.arc(px,py,9,0,2*Math.PI); ctx.fill();
+  ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.stroke();
+
+  ctx.font='bold 13px monospace';
+  const cosStr='cos = '+cosV.toFixed(1);
+  const sinStr='sin = '+sinV.toFixed(1);
+  const cosLX=cx+cosV*R/2, cosLY=cy+(sinV>=0?22:-14);
+  const cw=ctx.measureText(cosStr).width+10;
+  ctx.fillStyle='#0f1117dd';
+  ctx.beginPath(); ctx.roundRect(cosLX-cw/2,cosLY-13,cw,18,4); ctx.fill();
+  ctx.fillStyle='#4ade80'; ctx.textAlign='center';
+  ctx.fillText(cosStr,cosLX,cosLY);
+
+  const sinOX=cosV>=0?28:-28;
+  const sinLX=px+sinOX, sinLY=cy-sinV*R/2;
+  const sw=ctx.measureText(sinStr).width+10;
+  ctx.fillStyle='#0f1117dd';
+  ctx.beginPath(); ctx.roundRect(sinLX-sw/2,sinLY-13,sw,18,4); ctx.fill();
+  ctx.fillStyle='#60a5fa'; ctx.textAlign='center';
+  ctx.fillText(sinStr,sinLX,sinLY);
+
+  let deg=Math.atan2(sinV,cosV)*180/Math.PI;
+  if(deg<0)deg+=360;
+  document.getElementById('angle-val').textContent=deg.toFixed(1)+'°';
+
+  const tanUndef=Math.abs(cosV)<0.01;
+  const setVal=(id,v,u)=>{
+    const el=document.getElementById(id);
+    if(u){el.textContent='미정의';el.className='val-num undef';return;}
+    el.textContent=v.toFixed(1);
+    el.className='val-num '+(Math.abs(v)<0.05?'zero':v>0?'pos':'neg');
+  };
+  setVal('sin-val',sinV,false);
+  setVal('cos-val',cosV,false);
+  setVal('tan-val',tanV,tanUndef);
+
+  for(let i=1;i<=4;i++) document.getElementById('q'+i).classList.toggle('active',i===quad);
+  const astcMap={1:'a',2:'s',3:'t',4:'c'};
+  ['a','s','t','c'].forEach(l=>document.getElementById('astc-'+l).classList.remove('active'));
+  document.getElementById('astc-'+astcMap[quad]).classList.add('active');
+}
+
+function getAngle(e){
+  const rect=canvas.getBoundingClientRect();
+  const sx=W/rect.width,sy=H/rect.height;
+  const ex=e.touches?e.touches[0].clientX:e.clientX;
+  const ey=e.touches?e.touches[0].clientY:e.clientY;
+  return Math.atan2(-((ey-rect.top)*sy-cy),(ex-rect.left)*sx-cx);
+}
+
+canvas.addEventListener('mousedown',e=>{dragging=true;angle=getAngle(e);draw();});
+canvas.addEventListener('mousemove',e=>{if(dragging){angle=getAngle(e);draw();}});
+canvas.addEventListener('mouseup',()=>dragging=false);
+canvas.addEventListener('mouseleave',()=>dragging=false);
+canvas.addEventListener('touchstart',e=>{e.preventDefault();dragging=true;angle=getAngle(e);draw();},{passive:false});
+canvas.addEventListener('touchmove',e=>{e.preventDefault();if(dragging){angle=getAngle(e);draw();}},{passive:false});
+canvas.addEventListener('touchend',()=>dragging=false);
+draw();
+</script>
+</body>
+</html>
